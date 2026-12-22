@@ -1,11 +1,4 @@
-.idea/
-*.iml
-*.iws
-*.eml
-out/
+node_modules
+dist
+.slidev
 .DS_Store
-.svn
-log/*.log
-tmp/**
-node_modules/
-.sass-cache
