@@ -1,4 +1,4 @@
-name: CI and Deploy
+name: Build and deploy
 
 on:
   push:
@@ -18,24 +18,25 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        node-version:
-          - 18
-          - 20
-
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ matrix.node-version }}
+      - uses: oven-sh/setup-bun@v2
 
-      # Add your build steps here
-      - run: npm install
-      - run: npm test
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # The deck is served from https://<user>.github.io/<repository>/, so it is built for that path.
+      - name: Build the Slidev deck
+        run: bunx slidev build --base /${{ github.event.repository.name }}/
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
 
   deploy:
     needs: build
@@ -44,14 +45,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: '.'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
